@@ -24,7 +24,8 @@ Notebooks, notes, and experiments import from that package.
 ```
 python-and-algorithms/
 ├── pyproject.toml        # package metadata, dependencies, pytest and ruff config
-├── .python-version       # pinned interpreter (3.13)
+├── uv.lock               # exact pinned snapshot of the environment
+├── .python-version       # pinned interpreter (3.13), read by uv
 ├── src/pyalgos/          # importable, tested code, no side effects on import
 │   ├── algorithms/
 │   │   ├── two_pointers/
@@ -55,38 +56,38 @@ python-and-algorithms/
 
 ## Setup
 
-The environment is a pyenv virtualenv named `pyalgos-env`, built on Python 3.13
-(the version pinned in `.python-version`).
+The environment is managed by [uv](https://docs.astral.sh/uv/): a `.venv` in the
+repo root (prompt name `pyalgos-env`, Python 3.13, the version pinned in
+`.python-version`).
 
 One time, from the repo root:
 
 ```bash
-pyenv install 3.13                     # installs the latest 3.13.x pyenv knows about
-pyenv versions                         # note the exact version, e.g. 3.13.14
-pyenv virtualenv 3.13.14 pyalgos-env   # needs the exact version, not "3.13"
-pyenv activate pyalgos-env
-pip install -e ".[dev]"                # editable install: edits in src/ apply immediately
-nbstripout --install                   # strip notebook outputs on commit; local files keep them
-python -m ipykernel install --user --name pyalgos-env --display-name "Python (pyalgos-env)"
-pytest                                 # expect all tests to pass
+uv sync                                # creates .venv, installs pyalgos (editable) + dev tools
+uv run pytest                          # expect all tests to pass
 ```
 
-Then select the **Python (pyalgos-env)** kernel in Jupyter or VS Code.
+In Jupyter or VS Code, select the kernel at `./.venv/bin/python`.
 
-In each new terminal, run `pyenv activate pyalgos-env` before working.
-`.python-version` holds a version number rather than the environment name, so
-pyenv does not switch to `pyalgos-env` on its own when you `cd` into the repo.
-It stays a plain version so other tools (uv, CI) can read it too.
+Notebook outputs are stripped on commit by a global nbstripout git filter
+(`uv tool install nbstripout && nbstripout --install --global`); local files keep them.
+
+`uv.lock` pins every package exactly, so `uv sync` rebuilds the same environment
+on any machine. Add or remove packages with `uv add <pkg>` / `uv add --dev <pkg>` /
+`uv remove <pkg>`, which update `pyproject.toml` and `uv.lock` together.
 
 ## Everyday commands
 
 ```bash
-pytest                                        # run all tests
-pytest tests/algorithms/sliding_window        # run one topic
-python -m pyalgos.algorithms.two_pointers.intersect_three   # run a module's demo
-python experiments/linear_algebra/svd_geometry.py           # regenerate figures
-ruff check .                                  # lint
+uv run pytest                                        # run all tests
+uv run pytest tests/algorithms/sliding_window        # run one topic
+uv run python -m pyalgos.algorithms.two_pointers.intersect_three   # run a module's demo
+uv run python experiments/linear_algebra/svd_geometry.py           # regenerate figures
+uv run ruff check .                                  # lint
 ```
+
+`uv run` always uses the repo's `.venv`; activating it (`source .venv/bin/activate`)
+is optional.
 
 ## Where new work goes
 

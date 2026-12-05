@@ -12,9 +12,6 @@ __pycache__/
 # --- Virtual environments ---
 .venv/
 venv/
-env/
-# pyenv: each machine sets its own env with `pyenv local <env>`
-.python-version
 
 # --- Packaging ---
 *.egg-info/

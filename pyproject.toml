@@ -15,12 +15,11 @@ dependencies = [
     "matplotlib>=3.8",
 ]
 
-[project.optional-dependencies]
-# pip install -e ".[dev]"
+[dependency-groups]
+# Installed by `uv sync` by default.
 dev = [
     "pytest>=8.0",
     "ruff>=0.6",
-    "nbstripout>=0.7",
     "jupyterlab>=4.0",
     "ipykernel>=6.29",
 ]
